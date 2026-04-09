@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Customer Agent</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="app">
+    <h1>🤖 AI Support Agent</h1>
+
+    <select id="channel">
+        <option>💬 Chat</option>
+        <option>📧 Email</option>
+        <option>🌐 Social Media</option>
+    </select>
+
+    <div id="chatbox"></div>
+
+    <div class="input-area">
+        <input id="message" placeholder="Type your message..." />
+        <button onclick="sendMessage()">🚀</button>
+    </div>
+</div>
+
+<script>
+async function sendMessage() {
+    let msg = document.getElementById("message").value;
+    let channel = document.getElementById("channel").value;
+
+    let res = await fetch("/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: msg, channel: channel})
+    });
+
+    let data = await res.json();
+
+    let chatbox = document.getElementById("chatbox");
+
+    chatbox.innerHTML += `
+        <div class="user">👤 ${msg}</div>
+        <div class="ai">🤖 ${data.response}</div>
+    `;
+
+    if (data.escalate) {
+        chatbox.innerHTML += `<div class="alert">⚠ Escalated to Human</div>`;
+    }
+
+    document.getElementById("message").value = "";
+    chatbox.scrollTop = chatbox.scrollHeight;
+}
+</script>
+
+</body>
+</html>
